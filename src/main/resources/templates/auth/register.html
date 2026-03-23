@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Create account</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@300;400;500&display=swap"
+          rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --blue: #1a73e8;
+            --blue-hover: #1765cc;
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+            --border: #dadce0;
+            --border-focus: #1a73e8;
+            --error: #d93025;
+            --success: #188038;
+            --white: #ffffff;
+            --bg: #f1f3f4;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 28px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04);
+            padding: 48px 40px 36px;
+            width: 100%;
+            max-width: 480px;
+            animation: fadeUp .35s cubic-bezier(.16,1,.3,1) both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 28px;
+        }
+
+        .brand-logo {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 50%, #ea4335 100%);
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .brand-logo svg { width: 20px; height: 20px; fill: white; }
+
+        .brand-name {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 22px; font-weight: 600; color: var(--text-primary); letter-spacing: -.3px;
+        }
+
+        h1 {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 24px; font-weight: 400; color: var(--text-primary); margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px; color: var(--text-secondary); margin-bottom: 32px; line-height: 1.5;
+        }
+
+        .name-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+        }
+
+        .field { position: relative; margin-bottom: 20px; }
+
+        .field label {
+            display: block; font-size: 11px; font-weight: 500;
+            letter-spacing: .6px; text-transform: uppercase;
+            color: var(--text-secondary); margin-bottom: 8px;
+        }
+
+        .field input {
+            width: 100%; height: 52px;
+            border: 1.5px solid var(--border); border-radius: 12px;
+            padding: 0 16px;
+            font-family: 'Roboto', sans-serif; font-size: 15px;
+            color: var(--text-primary); background: var(--white);
+            outline: none; transition: border-color .18s, box-shadow .18s;
+        }
+
+        .field input:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(26,115,232,.12);
+        }
+
+        .field input::placeholder { color: #bdc1c6; }
+
+        .field input.invalid { border-color: var(--error); }
+        .field input.invalid:focus { box-shadow: 0 0 0 3px rgba(217,48,37,.12); }
+
+        .field-hint {
+            font-size: 11px; color: var(--text-secondary);
+            margin-top: 5px; padding-left: 2px;
+        }
+
+        .field-hint.error { color: var(--error); }
+
+        .password-wrapper { position: relative; }
+
+        .password-wrapper input { padding-right: 48px; }
+
+        .toggle-pw {
+            position: absolute; right: 14px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none; cursor: pointer;
+            color: var(--text-secondary); padding: 4px;
+            display: flex; align-items: center;
+        }
+
+        .toggle-pw:hover { color: var(--text-primary); }
+
+        .strength-bar {
+            display: flex; gap: 4px; margin-top: 8px;
+        }
+
+        .strength-bar span {
+            flex: 1; height: 3px; border-radius: 2px;
+            background: var(--border); transition: background .3s;
+        }
+
+        .strength-bar.weak span:nth-child(1) { background: var(--error); }
+        .strength-bar.fair span:nth-child(-n+2) { background: #f29900; }
+        .strength-bar.good span:nth-child(-n+3) { background: #1e8e3e; }
+        .strength-bar.strong span { background: #1e8e3e; }
+
+        .terms {
+            display: flex; align-items: flex-start; gap: 10px;
+            margin: 20px 0; padding: 16px; background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .terms input[type="checkbox"] {
+            width: 18px; height: 18px; accent-color: var(--blue);
+            margin-top: 1px; flex-shrink: 0; cursor: pointer;
+        }
+
+        .terms label {
+            font-size: 13px; color: var(--text-secondary);
+            line-height: 1.5; cursor: pointer;
+        }
+
+        .terms label a { color: var(--blue); text-decoration: none; }
+        .terms label a:hover { text-decoration: underline; }
+
+        .btn-primary {
+            width: 100%; height: 52px; background: var(--blue);
+            color: white; border: none; border-radius: 12px;
+            font-family: 'Google Sans', sans-serif; font-size: 15px;
+            font-weight: 500; cursor: pointer;
+            transition: background .18s, box-shadow .18s, transform .12s;
+        }
+
+        .btn-primary:hover {
+            background: var(--blue-hover);
+            box-shadow: 0 2px 10px rgba(26,115,232,.35);
+            transform: translateY(-1px);
+        }
+
+        .footer-link {
+            text-align: center; margin-top: 28px;
+            font-size: 14px; color: var(--text-secondary);
+        }
+
+        .footer-link a { color: var(--blue); text-decoration: none; font-weight: 500; }
+        .footer-link a:hover { text-decoration: underline; }
+
+        footer {
+            margin-top: 32px; font-size: 12px;
+            color: var(--text-secondary); text-align: center;
+        }
+
+        footer a { color: var(--text-secondary); text-decoration: none; margin: 0 8px; }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="brand">
+        <div class="brand-logo">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
+            </svg>
+        </div>
+        <span class="brand-name">MyApp</span>
+    </div>
+
+    <h1>Create your account</h1>
+    <p class="subtitle">to continue to MyApp</p>
+
+    <form method="post" th:action="@{/auth/register}">
+        <div class="name-row">
+            <div class="field">
+                <label for="firstName">First name</label>
+                <input id="firstName" name="firstName" placeholder="John" required type="text"/>
+            </div>
+            <div class="field">
+                <label for="lastName">Last name</label>
+                <input id="lastName" name="lastName" placeholder="Doe" required type="text"/>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" placeholder="you@example.com" required type="email"/>
+        </div>
+
+        <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" placeholder="Choose a username" required type="text"/>
+            <p class="field-hint">Letters, numbers, underscores only</p>
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+                <input id="password" name="password" placeholder="Create a strong password" required type="password"/>
+                <button class="toggle-pw" onclick="togglePw('password', this)" type="button">
+                    <svg fill="currentColor" height="20" viewBox="0 0 24 24" width="20">
+                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="strength-bar" id="strengthBar">
+                <span></span><span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="confirmPassword">Confirm password</label>
+            <div class="password-wrapper">
+                <input id="confirmPassword" name="confirmPassword" placeholder="Repeat your password" required
+                       type="password"/>
+                <button class="toggle-pw" onclick="togglePw('confirmPassword', this)" type="button">
+                    <svg fill="currentColor" height="20" viewBox="0 0 24 24" width="20">
+                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="terms">
+            <input id="terms" name="terms" required type="checkbox"/>
+            <label for="terms">
+                I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+            </label>
+        </div>
+
+        <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"/>
+
+        <button class="btn-primary" type="submit">Create account</button>
+    </form>
+
+    <p class="footer-link">Already have an account? <a href="/login">Sign in</a></p>
+</div>
+
+<footer>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Help</a>
+</footer>
+
+<script>
+    function togglePw(id, btn) {
+        const input = document.getElementById(id);
+        input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    document.getElementById('password').addEventListener('input', function() {
+        const val = this.value;
+        const bar = document.getElementById('strengthBar');
+        bar.className = 'strength-bar';
+        if (!val) return;
+        let score = 0;
+        if (val.length >= 8) score++;
+        if (/[A-Z]/.test(val)) score++;
+        if (/[0-9]/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+        const levels = ['', 'weak', 'fair', 'good', 'strong'];
+        bar.classList.add(levels[score]);
+    });
+</script>
+
+</body>
+</html>

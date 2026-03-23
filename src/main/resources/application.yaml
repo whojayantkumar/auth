@@ -1,0 +1,19 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        name: SSO_SESSION
+        http-only: true
+        secure: false   # true in prod
+      timeout: 30m
+
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/sso-db
+
+  security:
+    oauth2:
+      authorizationserver:
+        issuer: http://localhost:8080
